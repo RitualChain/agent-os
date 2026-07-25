@@ -260,6 +260,13 @@ Keep each section brief (1-2 sentences max). Be helpful and conversational.`,
         }),
       })
 
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null)
+        throw new Error(
+          errorBody?.message || errorBody?.error || `Request failed (${response.status})`,
+        )
+      }
+
       const { text } = await response.json()
       setChatHistory((prev) => [...prev, { role: "assistant", content: text, isStructured: true }])
 
@@ -283,7 +290,10 @@ Keep each section brief (1-2 sentences max). Be helpful and conversational.`,
         ...prev,
         {
           role: "assistant",
-          content: "I encountered an error processing your request. Please try again.",
+          content:
+            error instanceof Error
+              ? error.message
+              : "I encountered an error processing your request. Please try again.",
           isStructured: false,
         },
       ])

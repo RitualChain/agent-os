@@ -59,6 +59,7 @@ export function Notes() {
   const [searchQuery, setSearchQuery] = useState("")
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analyzingNoteId, setAnalyzingNoteId] = useState<number | null>(null)
+  const [aiError, setAiError] = useState<string | null>(null)
 
   const currentNote = notes.find((n) => n.id === selectedNote)
 
@@ -97,6 +98,7 @@ export function Notes() {
 
     setIsAnalyzing(true)
     setAnalyzingNoteId(noteId)
+    setAiError(null)
     setIsProcessing(true)
     setCurrentThinking(`Analyzing "${note.title}"...`)
 
@@ -120,6 +122,13 @@ Respond with a JSON object (no markdown):
           app: "notes",
         }),
       })
+
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null)
+        throw new Error(
+          errorBody?.message || errorBody?.error || `Request failed (${response.status})`,
+        )
+      }
 
       const { text } = await response.json()
 
@@ -148,8 +157,10 @@ Respond with a JSON object (no markdown):
       } catch {
         // Silently handle parse errors - AI response format may vary
       }
-    } catch {
-      // Silently handle categorization errors
+    } catch (error) {
+      setAiError(
+        error instanceof Error ? error.message : "Categorization failed. Please try again.",
+      )
     } finally {
       setIsAnalyzing(false)
       setAnalyzingNoteId(null)
@@ -353,6 +364,14 @@ Respond with a JSON object (no markdown):
               <div className="px-8 pb-4">
                 <p className="text-sm text-notes-muted italic bg-notes-surface p-3 rounded-lg">
                   <span className="font-medium">AI Summary:</span> {currentNote.aiSummary}
+                </p>
+              </div>
+            )}
+
+            {aiError && (
+              <div className="px-8 pb-4">
+                <p className="text-sm text-destructive bg-destructive/10 p-3 rounded-lg">
+                  <span className="font-medium">Categorization failed:</span> {aiError}
                 </p>
               </div>
             )}

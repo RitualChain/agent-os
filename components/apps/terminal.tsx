@@ -444,6 +444,13 @@ OUTPUT: [simulated output]`,
         }),
       })
 
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => null)
+        throw new Error(
+          errorBody?.message || errorBody?.error || `Request failed (${response.status})`,
+        )
+      }
+
       const { text } = await response.json()
 
       setHistory((prev) => {
@@ -465,7 +472,12 @@ OUTPUT: [simulated output]`,
         const filtered = prev.filter((h) => h.type !== "thinking")
         return [
           ...filtered,
-          { type: "output", content: "Agent error: Unable to analyze command. Falling back to direct execution." },
+          {
+            type: "output",
+            content: `Agent error: ${
+              error instanceof Error ? error.message : "Unable to analyze command."
+            } Falling back to direct execution.`,
+          },
         ]
       })
 
