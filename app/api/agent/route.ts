@@ -1,3 +1,4 @@
+import { anthropic } from "@ai-sdk/anthropic"
 import { convertToModelMessages, streamText, tool, type UIMessage } from "ai"
 import { z } from "zod"
 
@@ -123,7 +124,7 @@ export async function POST(req: Request) {
     const modelMessages = await convertToModelMessages(messages as UIMessage[])
 
     const result = streamText({
-      model: "anthropic/claude-sonnet-4-20250514",
+      model: anthropic("claude-sonnet-4-20250514"),
       system: systemPrompt,
       messages: modelMessages,
       tools: agentTools,
